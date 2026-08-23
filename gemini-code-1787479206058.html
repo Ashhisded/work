@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrendPulse — RAG Trend-to-Content Automation SaaS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <!-- Top System Pipeline Bar -->
+    <div class="pipeline-bar">
+      <span class="pipeline-step completed">1. Trend Ingestion</span> &rarr;
+      <span class="pipeline-step completed">2. Vector Embeddings</span> &rarr;
+      <span class="pipeline-step completed">3. RAG Retrieval</span> &rarr;
+      <span class="pipeline-step active">4. Grounded AI Gen</span> &rarr;
+      <span class="pipeline-step">5. Safety Validation</span> &rarr;
+      <span class="pipeline-step">6. Cron Publisher</span>
+    </div>
+
+    <header class="topbar">
+      <a href="#/" id="logo-link" class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="url(#g)" />
+          <path d="M6 20c4-8 6-8 10 0s6 8 10 0" fill="none" stroke="#021016" stroke-width="2.4" stroke-linecap="round" />
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="32" y2="32">
+              <stop stop-color="#22d3ee" />
+              <stop offset="1" stop-color="#818cf8" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>TrendPulse <small class="version-tag">RAG v2.0</small></span>
+      </a>
+
+      <div class="search-wrap">
+        <input id="global-search" type="search" placeholder="Search trends: AI agents, semiconductor, EV batteries..." />
+        <button id="search-btn" class="btn-ghost" type="button">Search</button>
+      </div>
+
+      <div class="top-meta">
+        <button id="refresh-trends-btn" class="btn btn-sm">Refresh Trends</button>
+        <p id="data-status"><span class="dot on"></span> Pipeline Live</p>
+        <button id="theme-toggle" class="icon-btn" type="button">Theme</button>
+        <a id="studio-link" class="btn-ghost" href="#/studio">Content Studio</a>
+        <a id="schedule-link" class="btn-ghost" href="#/automation">Scheduler</a>
+        <a id="settings-link" class="icon-btn" href="#/settings">Settings</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- DASHBOARD VIEW -->
+      <section id="view-dashboard">
+        <div id="overview" class="overview"></div>
+
+        <div class="dash-layout">
+          <aside class="filters-panel panel">
+            <h2>Filters & Controls</h2>
+            <form id="filters"></form>
+            <hr class="divider"/>
+            <h3>Automation Quick Status</h3>
+            <p class="hint">Daily Auto-Run: <strong>09:00 AM IST</strong></p>
+            <button id="trigger-pipeline-now" class="btn btn-full">Run Pipeline Now</button>
+          </aside>
+
+          <div>
+            <div class="section-head">
+              <h2>Trend Intelligence & Vector Knowledge Base</h2>
+              <span class="pill">Real-time Grounding Active</span>
+            </div>
+            <div id="trend-grid" class="trend-grid"></div>
+
+            <div class="section-head" style="margin-top: 2rem;">
+              <h2>Trend Velocity & Platform Distributions</h2>
+            </div>
+            <div class="chart-grid">
+              <div class="panel chart-box"><canvas id="chartScore"></canvas></div>
+              <div class="panel chart-box"><canvas id="chartGrowth"></canvas></div>
+              <div class="panel chart-box"><canvas id="chartSources"></canvas></div>
+              <div class="panel chart-box"><canvas id="chartPlatforms"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI CONTENT STUDIO VIEW -->
+      <section id="view-studio" hidden>
+        <div class="panel studio-container">
+          <h2>AI Content Generation Studio (RAG Grounded)</h2>
+          <p class="lede">Generate platform-tailored posts derived strictly from verified trend documents.</p>
+          <form id="studio-form" class="studio-grid">
+            <div class="form-group">
+              <label>Select Target Trend Topic</label>
+              <select id="studio-trend-select" class="form-input"></select>
+            </div>
+            <div class="form-group">
+              <label>Target Social Platform</label>
+              <select id="studio-platform" class="form-input">
+                <option value="twitter">X / Twitter (Crisp & Hashtags)</option>
+                <option value="linkedin">LinkedIn (Professional Insight)</option>
+                <option value="newsletter">Email Newsletter (Detailed Summary)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tone of Voice</label>
+              <select id="studio-tone" class="form-input">
+                <option value="Professional & Authoritative">Professional & Authoritative</option>
+                <option value="Casual & Conversational">Casual & Conversational</option>
+                <option value="Viral & Engaging">Viral & Engaging</option>
+                <option value="Technical & Analytical">Technical & Analytical</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Target Audience</label>
+              <input id="studio-audience" class="form-input" value="Tech Leaders & Engineers" />
+            </div>
+            <button type="submit" class="btn btn-full" style="grid-column: 1 / -1;">Retrieve Context & Generate Grounded Post</button>
+          </form>
+
+          <div id="studio-output" class="studio-output-box" hidden>
+            <div class="grid-2">
+              <div>
+                <h3>Retrieved RAG Context (Citations)</h3>
+                <div id="studio-citations" class="citations-container"></div>
+              </div>
+              <div>
+                <h3>Generated AI Content</h3>
+                <textarea id="studio-post-preview" class="post-preview-area" rows="8"></textarea>
+                <div id="studio-validation-msg" class="validation-badge"></div>
+                <div class="action-row">
+                  <button id="studio-publish-btn" class="btn">Publish Now (Auto/Demo)</button>
+                  <button id="studio-copy-btn" class="btn-ghost">Copy to Clipboard</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTOMATION & SCHEDULING VIEW -->
+      <section id="view-automation" hidden>
+        <div class="panel">
+          <h2>Server-Side Automation & Cron Scheduler</h2>
+          <p class="lede">Configure recurring trend retrieval and automated publishing without needing the browser open.</p>
+          <div class="grid-2">
+            <form id="schedule-config-form" class="settings-form">
+              <label>Automation Active
+                <input type="checkbox" id="sch-enabled" checked />
+              </label>
+              <label>Daily Execution Time (24h)
+                <input type="time" id="sch-time" value="09:00" />
+              </label>
+              <label>Time Zone
+                <input type="text" id="sch-tz" value="Asia/Kolkata" />
+              </label>
+              <label>Target Platform
+                <select id="sch-platform" class="form-input">
+                  <option value="twitter">X / Twitter</option>
+                  <option value="linkedin">LinkedIn</option>
+                </select>
+              </label>
+              <button type="submit" class="btn">Save Schedule Config</button>
+            </form>
+
+            <div class="schedule-status-card panel">
+              <h3>Next Scheduled Execution</h3>
+              <p class="score-big" id="sch-countdown">09:00 AM</p>
+              <p class="hint">Timezone: Asia/Kolkata | Background Worker: Healthy</p>
+              <button id="sch-trigger-test" class="btn-ghost">Trigger Scheduled Job Now</button>
+            </div>
+          </div>
+
+          <h3 style="margin-top: 2rem;">Publishing & Automation History</h3>
+          <div class="table-responsive">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Topic</th>
+                  <th>Platform</th>
+                  <th>Status</th>
+                  <th>Mode</th>
+                  <th>Post Preview</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETAIL, SEARCH & SETTINGS VIEWS -->
+      <section id="view-detail" hidden></section>
+      <section id="view-search" hidden></section>
+      <section id="view-settings" hidden></section>
+    </main>
+
+    <!-- Generic Modal -->
+    <div id="modal" class="modal" hidden>
+      <div class="modal-card">
+        <header>
+          <h2 class="modal-title">Evidence & Grounding</h2>
+          <button id="modal-close" class="icon-btn" type="button">Close</button>
+        </header>
+        <div class="modal-body"></div>
+      </div>
+    </div>
+  </body>
+</html>
